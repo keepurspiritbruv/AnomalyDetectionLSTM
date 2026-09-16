@@ -1,6 +1,8 @@
-# Yogyakarta LSTM Autoencoder Notebook Workflow
+# Notebook Workflow — Yogyakarta LSTM Autoencoder
 
-Run the notebooks in this order:
+Folder ini berisi seluruh alur riset deteksi anomali cuaca DI Yogyakarta (LSTM Autoencoder), dari audit data sampai export model deployment.
+
+## Urutan menjalankan
 
 1. `01_yogyakarta_data_audit_preprocessing.ipynb`
 2. `02_yogyakarta_lstm_autoencoder_training.ipynb`
@@ -9,60 +11,39 @@ Run the notebooks in this order:
 5. `05_yogyakarta_sensitivity_analysis_experiments.ipynb`
 6. `06_yogyakarta_export_deployment_models.ipynb`
 
-Start Jupyter with `notebooks/` as the kernel working directory. Each notebook
-resolves the project root as `Path("..").resolve()`.
+Jalankan berurutan (output notebook sebelumnya dibutuhkan oleh notebook berikutnya).
 
-The workflow trains one multivariate LSTM Autoencoder for DI Yogyakarta daily climate anomaly detection. It focuses on curah hujan ekstrem and angin kencang.
+## Prasyarat
 
-Primary data:
+- Python 3.10 + paket di `../requirements-notebook.txt` (`pip install -r ../requirements-notebook.txt`).
+- Dataset diletakkan di:
+  - `../Dataset/datasetIDNkaggle/climate_data.csv`
+  - `../Dataset/datasetIDNkaggle/station_detail.csv`
+  - `../Dataset/datasetIDNkaggle/province_detail.csv`
+- Jalankan Jupyter dengan working directory `notebooks/` (notebook memakai `Path("..").resolve()` sebagai project root).
 
-- `../Dataset/datasetIDNkaggle/climate_data.csv`
-- `../Dataset/datasetIDNkaggle/station_detail.csv`
-- `../Dataset/datasetIDNkaggle/province_detail.csv`
+## Ringkasan tiap notebook
 
-Important scope:
+| Notebook | Input | Proses | Output |
+| -------- | ----- | ------ | ------ |
+| 01 Data audit & preprocessing | `climate_data.csv` + metadata stasiun/provinsi | filter DI Yogyakarta, cleaning/outlier, imputasi, feature engineering | `data/processed/yogyakarta_weather_features.csv` |
+| 02 Training baseline | tabel fitur harian | latih baseline all-features (sequence 30 hari) | artifact baseline (`model_lstm_autoencoder.keras`, `scaler.pkl`, `threshold.json`, `feature_config.json`, `training_report.json`) |
+| 03 Evaluasi & alert | artifact baseline | scoring + mapping status/alert + threshold fisik | `reports/anomaly_scores.csv`, `alerts.csv`, `top_anomalies.csv`, `station_anomaly_counts.csv`, `threshold_sensitivity.csv`, `reconstruction_error_distribution.png` |
+| 04 Report dashboard | `reports/*` | tampilan tabel & grafik (tanpa retrain) | — |
+| 05 Sensitivity analysis | tabel fitur harian | 6 konfigurasi: window 7/30 hari × rain/wind/all | `reports/sensitivity_experiment_summary.csv`, `sensitivity_alert_counts.csv`, `sensitivity_top_anomalies.csv`, `sensitivity_score_distribution.png`, `sensitivity_status_comparison.png` |
+| 06 Export deployment | tabel fitur harian | retrain & export model per bencana | `artifacts/deployment/rain_7d/*`, `artifacts/deployment/wind_30d/*`, `reports/deployment_model_export_summary.csv` |
 
-- Flood labels are not used.
-- The baseline trains on Yogyakarta station rows available in `climate_data.csv`.
-- Daily historical data is not the same as 5-minute or 10-minute IoT nowcasting data.
+## Konfigurasi penting
 
-Expected outputs:
+- `seed = 42` di semua training.
+- Split **kronologis**: baseline 70/15/15 (02 & 03), sensitivity 70/15/15 (05), export 70/15/15 (06).
+- Threshold alert = persentil skor **validation**: P95, P99, P99.5.
+- Status (nb03): `score > P99.5` → AWAS, `> P99` → SIAGA, `> P95` → WASPADA, selainnya NORMAL.
+- Fitur yang dipakai model rain: `RR`, `rain_3d`, `rain_7d`, `rain_change_1d`, `missing_RR`.
+- Fitur yang dipakai model wind: `ff_x`, `ff_avg`, `wind_change_1d`, `ddd_x_sin`, `ddd_x_cos`, `missing_ff_x`, `missing_ff_avg`.
 
-- `../data/processed/yogyakarta_weather_features.csv`
-- `../artifacts/model_lstm_autoencoder.keras`
-- `../artifacts/scaler.pkl`
-- `../artifacts/threshold.json`
-- `../artifacts/feature_config.json`
-- `../artifacts/training_report.json`
-- `../reports/anomaly_scores.csv`
-- `../reports/alerts.csv`
-- `../reports/top_anomalies.csv`
-- `../reports/station_anomaly_counts.csv`
+## Catatan hasil
 
-Use `04_yogyakarta_report_dashboard.ipynb` to inspect the generated reports as tables and charts without opening CSV files directly.
-- `../reports/threshold_sensitivity.csv`
-- `../reports/reconstruction_error_distribution.png`
-
-Use `05_yogyakarta_sensitivity_analysis_experiments.ipynb` to compare 7-day versus 30-day windows and rainfall-only, wind-only, and all-features LSTM Autoencoder experiments.
-- `../reports/sensitivity_experiment_summary.csv`
-- `../reports/sensitivity_alert_counts.csv`
-- `../reports/sensitivity_top_anomalies.csv`
-- `../reports/sensitivity_status_comparison.png`
-- `../reports/sensitivity_score_distribution.png`
-
-Use `06_yogyakarta_export_deployment_models.ipynb` to export selected deployment models.
-- `../artifacts/deployment/rain_7d/model.keras`
-- `../artifacts/deployment/rain_7d/scaler.pkl`
-- `../artifacts/deployment/rain_7d/threshold.json`
-- `../artifacts/deployment/rain_7d/feature_config.json`
-- `../artifacts/deployment/wind_30d/model.keras`
-- `../artifacts/deployment/wind_30d/scaler.pkl`
-- `../artifacts/deployment/wind_30d/threshold.json`
-- `../artifacts/deployment/wind_30d/feature_config.json`
-- `../reports/deployment_model_export_summary.csv`
-
-## Verification on the Jupyter server
-
-Run the notebooks from a fresh kernel in the listed order. Then run the
-verification cells at the end of each notebook to confirm that the expected
-processed data, artifacts, reports, and sensitivity outputs exist.
+- Semua notebook disimpan dengan **output dibersihkan**; angka hasil dan gambar ada di `../reports/` dan artifact di `../artifacts/`.
+- Ringkasan hasil & analisis: `../README.md` (bagian 6) dan `../reports/anomaly_detection_sensitivity_handover_report.md`.
+- Catatan deployment (nb06): jika perangkat IoT tidak mengukur arah angin, latih ulang model angin tanpa `ddd_x_sin` dan `ddd_x_cos`.
