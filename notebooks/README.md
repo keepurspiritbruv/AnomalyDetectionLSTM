@@ -45,5 +45,5 @@ Jalankan berurutan (output notebook sebelumnya dibutuhkan oleh notebook berikutn
 ## Catatan hasil
 
 - Semua notebook disimpan dengan **output dibersihkan**; angka hasil dan gambar ada di `../reports/` dan artifact di `../artifacts/`.
-- Ringkasan hasil & analisis: `../README.md` (bagian 6) dan `../reports/anomaly_detection_sensitivity_handover_report.md`.
+- Ringkasan hasil & analisis: `../README.md` (bagian 6) dan `../anomaly_detection_sensitivity_handover_report.md`.
 - Catatan deployment (nb06): jika perangkat IoT tidak mengukur arah angin, latih ulang model angin tanpa `ddd_x_sin` dan `ddd_x_cos`.

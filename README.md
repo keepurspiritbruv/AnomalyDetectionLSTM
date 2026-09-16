@@ -64,12 +64,12 @@ reports/
   sensitivity_top_anomalies.csv, sensitivity_score_distribution.png
   sensitivity_status_comparison.png
   deployment_model_export_summary.csv
-  anomaly_detection_sensitivity_handover_report.md / .docx
 artifacts/
   deployment/rain_7d/{model.keras, scaler.pkl, threshold.json, feature_config.json, training_report.json}
   deployment/wind_30d/{model.keras, scaler.pkl, threshold.json, feature_config.json, training_report.json}
 data/processed/            # dibuat oleh notebook 01 (yogyakarta_weather_features.csv)
 requirements-notebook.txt
+anomaly_detection_sensitivity_handover_report.md / .docx   # laporan handover (root)
 ```
 
 ---
@@ -151,7 +151,7 @@ Interpretasi: `all_30d` paling konservatif/stabil; `rain_7d` paling sensitif pad
 
 Artifacts ada di `artifacts/deployment/`. Catatan: model deployment di-retrain terpisah dari eksperimen sensitivity, sehingga angkanya berbeda dari tabel 6.2.
 
-Laporan lengkap (handover): `reports/anomaly_detection_sensitivity_handover_report.md` / `.docx`.
+Laporan lengkap (handover): `anomaly_detection_sensitivity_handover_report.md` / `.docx` (di root repo).
 
 ---
 
