@@ -359,10 +359,6 @@ Alasan:
 - Model all-features tetap berguna sebagai pembanding akademik, tetapi untuk deployment warning lebih mudah dijelaskan dan dirawat jika modelnya dipisah per bencana.
 - Untuk sistem peringatan bencana, false positive masih lebih bisa diterima daripada false negative. Namun agar tidak terlalu spam, level `SIAGA` dan `AWAS` tetap diperkuat dengan threshold nilai cuaca asli.
 
-Kalimat ringkas untuk menjelaskan ke dosen:
-
-> Iya Pak, untuk deployment saya arahkan 1 model untuk 1 bencana. Model hujan memakai `rain_7d` karena lebih sensitif terhadap perubahan hujan jangka pendek, sedangkan model angin memakai `wind_30d` karena lebih sesuai untuk membaca pola angin yang lebih panjang. Untuk `WASPADA`, sistem boleh sensitif dari anomaly score. Tapi untuk `SIAGA` dan `AWAS`, saya tambahkan validasi nilai cuaca asli dari sensor supaya warning tidak terlalu spam.
-
 ### 8.1 Status Validasi Deployment (per 2026-09-08)
 
 - Service `miniweather-ml-warning-service` sudah dijalankan di VPS dalam mode `DRY_RUN=true` (worker tiap 30 menit; membaca Scylla langsung; membangun fitur harian; menjalankan dua model deployment).
@@ -402,8 +398,26 @@ Nilai fisik berarti nilai cuaca asli yang dibaca sensor, bukan anomaly score. Co
 
 Catatan penting:
 
-- Threshold fisik 50 mm, 100 mm, 10.8 m/s, dan 17.2 m/s adalah default awal.
+- Threshold fisik 50 mm, 100 mm, 10.8 m/s, dan 17.2 m/s adalah default awal (dasar angka ada di bagian 9.1).
 - Nilai ini sebaiknya dikonfirmasi lagi dengan dosen/admin/BMKG lokal sebelum `DRY_RUN=false`.
+
+### 9.1 Dasar Angka Threshold Fisik
+
+Angka threshold fisik tidak dipilih sembarang, tetapi mengacu pada standar meteorologi yang umum dipakai:
+
+| Nilai | Dasar / rujukan | Keterangan |
+| :--- | :--- | :--- |
+| 10.8 m/s | Batas bawah **Beaufort 6** (*strong breeze*) pada **skala Beaufort (WMO)** | Ambang awal angin kencang (SIAGA) |
+| 17.2 m/s | Batas bawah **Beaufort 8** (*gale*) pada **skala Beaufort (WMO)** | Ambang angin kencang berbahaya (AWAS) |
+| 50 mm/hari | Batas kategori **hujan lebat** pada kategori curah hujan harian **BMKG** | Ambang SIAGA hujan |
+| 100 mm/hari | Batas kategori **hujan sangat lebat** pada kategori curah hujan harian **BMKG** | Ambang AWAS hujan |
+
+Catatan validitas:
+
+- Secara **standar**, angka-angka ini dapat dipertanggungjawabkan karena mengikuti skala Beaufort (WMO) dan kategori curah hujan BMKG, bukan nilai arbitrer.
+- Secara **operasional**, angka ini masih berupa **default** dan belum dikalibrasi terhadap kriteria BMKG lokal maupun karakteristik/kalibrasi sensor IoT.
+- Threshold **anomaly score** (P95/P99/P99.5) berbeda dasar: dihitung dari distribusi skor **validation set** artifact model, sehingga valid secara metodologi.
+- Validasi lanjutan yang disarankan: bandingkan persentil data IoT harian (curah hujan dan kecepatan angin dari Scylla) dengan angka default ini, lalu konfirmasi ambang operasional ke BMKG/admin sebelum mengaktifkan `DRY_RUN=false`.
 
 ## 10. Source Code Deployment Terkait
 
