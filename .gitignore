@@ -1,3 +1,23 @@
 Dataset/
 .superpowers/
 export_chat_lstm_autoencoder_weather_warning.md
+
+# Local credentials and notebook state
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+.ipynb_checkpoints/
+
+# Private device records and generated run bundles
+/data*.json
+/data/**/*.json
+*.zip
+/artifacts/masked_v3_runs/
+/artifacts/iot_masked_runs/
+/artifacts/daily_json_fit_runs/
+/artifacts/bmkg_valen_evaluation_*/
+/artifacts/valen_fast_alert_replay_*/
+/artifacts/valen_latest_audit/
